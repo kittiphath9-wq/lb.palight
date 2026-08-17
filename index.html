@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🩵 Lb.Palilight (คลังพระไตรปิฎก & หนังสือบาลีออนไลน์)</title>
+  
+  <!-- PWA Web Manifest & Theme -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0EA5E9">
+  <link rel="icon" type="image/svg+xml" href="./images/app_logo.svg">
+
+  <!-- Google Fonts Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS SDK CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Custom Design Tokens & Styles Guide -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="h-full flex flex-col bg-sky-50/40 text-slate-900 selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- ==========================================
+       🌐 LANDING PAGE (สำหรับผู้ยังไม่ได้ล็อกอิน)
+       ========================================== -->
+  <div id="landing-page-container" class="fixed inset-0 z-40 bg-slate-900 text-white overflow-y-auto hidden">
+    <!-- Hero Section -->
+    <section class="relative min-h-[90vh] bg-gradient-to-b from-sky-950 via-sky-900 to-slate-900 flex flex-col items-center justify-center p-6 text-center">
+      <div class="max-w-4xl space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-800/60 border border-sky-400/30 text-sky-200 text-xs font-semibold backdrop-blur-md">
+          <span>✨</span> คลังพระไตรปิฎก & หนังสือบาลีออนไลน์ ยุคใหม่
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight">
+          🩵 Lb.Palilight
+        </h1>
+        <p class="text-lg sm:text-xl text-sky-200 font-light max-w-2xl mx-auto">
+          อ่าน สัมผัส และศึกษาอักขรวิธีบาลีได้อย่างสะดวกสบาย ด้วยธีมสีฟ้าถนอมสายตา ระบบเปิดอ่าน 2 จอพร้อมกัน และพจนานุกรมคลิกดูได้ทันที
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+          <button id="hero-start-btn" class="px-8 py-3.5 bg-sky-500 hover:bg-sky-400 text-white font-bold rounded-2xl shadow-xl shadow-sky-500/25 transition-all transform hover:-translate-y-0.5">
+            🚀 เริ่มต้นใช้งาน
+          </button>
+          <button id="hero-preview-btn" class="px-8 py-3.5 bg-white/10 hover:bg-white/20 text-sky-100 font-semibold rounded-2xl border border-sky-300/30 backdrop-blur-md transition-all">
+            👀 ดูตัวอย่างในแอป
+          </button>
+        </div>
+
+        <!-- Hero Mockup Illustration -->
+        <div class="pt-8 max-w-3xl mx-auto drop-shadow-2xl">
+          <img src="./images/hero_mockup.svg" alt="Lb.Palilight Dual Reader Mockup" class="rounded-2xl border border-sky-400/20 shadow-2xl w-full">
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Highlights (6 Cards) -->
+    <section id="features-section" class="py-16 px-6 bg-slate-900 max-w-6xl mx-auto">
+      <h2 class="text-2xl sm:text-3xl font-bold text-center text-white mb-12">
+        💡 ฟีเจอร์ทรงพลังสำหรับนักศึกษาบาลี
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-3">
+          <div class="text-3xl">📚</div>
+          <h3 class="text-lg font-bold text-sky-300">คลังหนังสือบาลีครบชุด</h3>
+          <p class="text-xs text-slate-300">หนังสือเรียนระดับ ป.ธ.1-9 พร้อมจัดหมวดหมู่อย่างเป็นระเบียบ</p>
+        </div>
+        <div class="p-6 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-3">
+          <div class="text-3xl">🔍</div>
+          <h3 class="text-lg font-bold text-sky-300">พจนานุกรมป๊อปอัป</h3>
+          <p class="text-xs text-slate-300">คลิกที่คำบาลีเพื่อดูรากศัพท์ ไวยากรณ์ 12 ประเภท และความหมายได้ทันที</p>
+        </div>
+        <div class="p-6 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-3">
+          <div class="text-3xl">📖</div>
+          <h3 class="text-lg font-bold text-sky-300">อ่าน 2 จอพร้อมกัน</h3>
+          <p class="text-xs text-slate-300">Split View ซ้าย-ขวา เปรียบเทียบบาลีต้นฉบับกับฉบับแปลไทย พร้อม Sync Scroll</p>
+        </div>
+        <div class="p-6 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-3">
+          <div class="text-3xl">✏️</div>
+          <h3 class="text-lg font-bold text-sky-300">เครื่องมือเขียนและไฮไลต์</h3>
+          <p class="text-xs text-slate-300">เลเซอร์ pointer เลือนหายเอง, ดินสอ, ปากกา & ไฮไลต์ ปรับสีและสไลเดอร์ความโปร่งแสงได้อิสระ</p>
+        </div>
+        <div class="p-6 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-3">
+          <div class="text-3xl">☁️</div>
+          <h3 class="text-lg font-bold text-sky-300">ซิงค์ข้ามอุปกรณ์ & PDF</h3>
+          <p class="text-xs text-slate-300">นำเข้าไฟล์ PDF ส่วนตัว ซิงค์โน้ตและตำแหน่งอ่านล่าสุดขึ้น Cloud หรือ LocalStorage</p>
+        </div>
+        <div class="p-6 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-3">
+          <div class="text-3xl">📊</div>
+          <h3 class="text-lg font-bold text-sky-300">สถิติและ Reading Streak</h3>
+          <p class="text-xs text-slate-300">ติดตามความก้าวหน้าการอ่านรายวันด้วย Bar Chart และ Heatmap Calendar</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer CTA -->
+    <footer class="py-8 bg-slate-950 text-center border-t border-slate-800 text-xs text-slate-400 space-y-3">
+      <p>© 2026 Lb.Palilight (คลังพระไตรปิฎก & หนังสือบาลีออนไลน์)</p>
+    </footer>
+  </div>
+
+
+  <!-- ==========================================
+       🏛️ MAIN APP HEADER BAR
+       ========================================== -->
+  <header class="bg-sky-900 text-white h-16 px-4 flex items-center justify-between shadow-md z-30 shrink-0">
+    <!-- Brand Title & Breadcrumb -->
+    <div class="flex items-center space-x-3">
+      <button id="landing-logo-btn" class="flex items-center gap-2.5 text-xl font-bold text-white hover:opacity-90 transition">
+        <img src="./assets/assetslogo.png.png" alt="Lb.Palilight Logo" class="w-9 h-9 object-contain rounded-lg shadow-sm" onerror="this.src='./images/app_logo.svg'">
+        <span class="tracking-tight">Lb.Palilight</span>
+      </button>
+      <span class="text-sky-300 text-xs hidden lg:inline border-l border-sky-700 pl-3">
+        คลังพระไตรปิฎก &amp; หนังสือบาลีออนไลน์
+      </span>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="flex-1 max-w-md mx-4">
+      <div class="relative">
+        <input type="text" id="global-search-input" placeholder="🔍 ค้นหาบาลี หรือ คำแปล... (Ctrl+K)" 
+          class="w-full bg-sky-950/80 text-white placeholder-sky-300/70 text-sm px-4 py-2 rounded-xl border border-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-400">
+      </div>
+    </div>
+
+    <!-- Right Controls & User Profile Avatar -->
+    <div class="flex items-center space-x-2 sm:space-x-3">
+      <button id="pwa-install-btn" class="hidden px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition items-center gap-1">
+        📲 ติดตั้งแอป
+      </button>
+
+      <button id="theme-toggle-btn" class="w-9 h-9 bg-sky-800 hover:bg-sky-700 text-sky-200 rounded-xl flex items-center justify-center text-sm transition" title="สลับธีมมืด-สว่าง">
+        🌙
+      </button>
+
+      <button id="stats-dashboard-btn" class="w-9 h-9 bg-sky-800 hover:bg-sky-700 text-sky-200 rounded-xl flex items-center justify-center text-sm transition" title="ดูสถิติการอ่าน">
+        📊
+      </button>
+
+      <button id="user-avatar-btn" class="w-9 h-9 bg-sky-500 hover:bg-sky-400 text-white font-bold rounded-xl flex items-center justify-center text-sm shadow transition">
+        👤
+      </button>
+    </div>
+  </header>
+
+
+  <!-- ==========================================
+       📐 MAIN APPLICATION WORKSPACE
+       ========================================== -->
+  <div class="flex-1 flex overflow-hidden p-3 gap-3">
+
+    <!-- ------------------------------------------
+         LEFT SIDEBAR (4 TABS + STICKY SETTINGS)
+         ------------------------------------------ -->
+    <aside id="left-sidebar" class="w-72 bg-white rounded-2xl shadow-sm border border-sky-100 p-3 flex flex-col shrink-0">
+      <!-- 4 Tabs Header -->
+      <div class="grid grid-cols-4 gap-1 bg-sky-50 p-1 rounded-xl border border-sky-100 mb-3 text-xs font-medium">
+        <button id="tab-btn-shelf" class="py-1.5 px-1 bg-sky-500 text-white rounded-lg font-bold text-center shadow-sm">🏠 คลัง</button>
+        <button id="tab-btn-library" class="py-1.5 px-1 text-slate-600 hover:bg-sky-100 rounded-lg text-center">📚 สมุด</button>
+        <button id="tab-btn-upload" class="py-1.5 px-1 text-slate-600 hover:bg-sky-100 rounded-lg text-center">⬆️ อัป</button>
+        <button id="tab-btn-toc" class="py-1.5 px-1 text-slate-600 hover:bg-sky-100 rounded-lg text-center">📖 สารบัญ</button>
+      </div>
+
+      <!-- Tab Content Area -->
+      <div class="flex-1 overflow-y-auto pr-1">
+
+        <!-- TAB 1: คลังหนังสือส่วนตัว (My Shelf) -->
+        <div id="tab-content-shelf" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">หนังสือที่กำลังอ่าน</h3>
+            <span class="text-[10px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full font-bold">4 เล่ม</span>
+          </div>
+
+          <div id="my-shelf-cards-container" class="space-y-2">
+            <div class="p-3 bg-gradient-to-r from-sky-50 to-white rounded-xl border border-sky-200 shadow-sm hover:border-sky-400 cursor-pointer transition group book-card-item" data-book-id="dhammapada_1">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h4 class="font-bold text-sky-900 text-sm group-hover:text-sky-600 transition">ธัมมปทัฏฐกถา ภาค ๑</h4>
+                  <span class="inline-block px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-semibold mt-1">ประโยค 1-2</span>
+                </div>
+                <span class="text-xs">📌</span>
+              </div>
+              <div class="mt-3">
+                <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+                  <span>อ่านล่าสุด: หน้า 24</span>
+                  <span class="font-bold text-sky-700">60%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div class="bg-sky-500 h-full rounded-full" style="width: 60%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 bg-gradient-to-r from-sky-50 to-white rounded-xl border border-sky-200 shadow-sm hover:border-sky-400 cursor-pointer transition group book-card-item" data-book-id="kaccayana_1">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h4 class="font-bold text-sky-900 text-sm group-hover:text-sky-600 transition">กจฺจายนพยากรณ์</h4>
+                  <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[10px] font-semibold mt-1">บาลีไวยากรณ์</span>
+                </div>
+                <span class="text-xs">⭐</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ห้องสมุด (Library) -->
+        <div id="tab-content-library" class="space-y-3 hidden">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">ตัวกรองห้องสมุด</h3>
+          <select id="filter-level" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs">
+            <option value="all">ทุกระดับชั้น (ป.ธ.1-9)</option>
+            <option value="grammar">บาลีไวยากรณ์</option>
+            <option value="p12">ประโยค 1-2</option>
+            <option value="p3">ประโยค ป.ธ.3</option>
+          </select>
+        </div>
+
+        <!-- TAB 3: อัปโหลดไฟล์ PDF (Upload PDF) -->
+        <div id="tab-content-upload" class="space-y-3 hidden">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">นำเข้าไฟล์ PDF ส่วนตัว</h3>
+          <div id="pdf-drop-zone" class="p-6 border-2 border-dashed border-sky-300 rounded-2xl bg-sky-50/50 hover:bg-sky-100/50 text-center cursor-pointer transition group">
+            <div class="text-3xl mb-2 group-hover:scale-110 transition">⬆️</div>
+            <div class="text-xs font-bold text-sky-900">ลากไฟล์ PDF มาวางที่นี่</div>
+            <div class="text-[10px] text-slate-400 mt-1">หรือคลิกเพื่อเลือกไฟล์ (สูงสุด 50 MB)</div>
+            <input type="file" id="pdf-file-input" accept="application/pdf" class="hidden" multiple>
+          </div>
+          <div id="upload-progress-box" class="hidden p-3 bg-sky-50 rounded-xl border border-sky-200 text-xs space-y-2">
+            <div class="flex justify-between font-semibold text-sky-900">
+              <span id="upload-filename">document.pdf</span>
+              <span id="upload-percent">0%</span>
+            </div>
+            <div class="w-full bg-sky-200 h-2 rounded-full overflow-hidden">
+              <div id="upload-progress-bar" class="bg-sky-600 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: สารบัญบทเรียน (Table of Contents) -->
+        <div id="tab-content-toc" class="space-y-2 hidden">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">สารบัญเล่มปัจจุบัน</h3>
+          <div class="space-y-1 text-xs">
+            <div class="p-2 bg-sky-100 text-sky-900 font-bold rounded-lg cursor-pointer">1. ยมกวรรค วรรณนา</div>
+            <div class="p-2 hover:bg-slate-100 text-slate-700 rounded-lg cursor-pointer pl-4">1.1 มโนปุพฺพงฺคมา ธมฺมา</div>
+            <div class="p-2 hover:bg-slate-100 text-slate-700 rounded-lg cursor-pointer font-medium">2. อปฺปมาทวรรค วรรณนา</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sticky Bottom Settings Button -->
+      <button id="open-settings-modal-btn" class="mt-2 w-full py-2.5 bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-800 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border border-slate-200 transition">
+        ⚙️ ตั้งค่า & โปรไฟล์ (Settings)
+      </button>
+    </aside>
+
+
+    <!-- ------------------------------------------
+         CENTER WORKSPACE (GOODNOTES DIGITAL NOTEBOOK SUITE)
+         ------------------------------------------ -->
+    <main class="flex-1 bg-white rounded-2xl shadow-sm border border-sky-100 flex flex-col overflow-hidden relative">
+
+      <!-- ==========================================
+           VIEW A: CENTER DOCUMENT DASHBOARD GRID
+           (แสดงไฟล์หนังสือทั้งหมด เป็นหน้าเริ่มต้น)
+           ========================================== -->
+      <div id="center-document-dashboard" class="flex-1 p-6 overflow-y-auto space-y-6">
+        <!-- Dashboard Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sky-100 pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-sky-900 flex items-center gap-2">
+              <span>📂</span> คลังไฟล์หนังสือบาลี &amp; เอกสารส่วนตัว
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">คลิกเลือกไฟล์หนังสือที่ต้องการเปิดอ่าน พิมพ์ หรือเขียนบันทึกด้วยเครื่องมือ GoodNotes</p>
+          </div>
+          
+          <button id="dashboard-quick-upload-btn" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-2">
+            <span>⬆️</span> นำเข้า PDF ส่วนตัว
+          </button>
+        </div>
+
+        <!-- Level Category Filter -->
+        <div class="flex items-center space-x-2 text-xs overflow-x-auto pb-1">
+          <button class="px-3 py-1.5 bg-sky-500 text-white rounded-xl font-bold shadow-sm">ทั้งหมด</button>
+          <button class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium">บาลีไวยากรณ์</button>
+          <button class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium">ประโยค 1-2</button>
+          <button class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium">ประโยค ป.ธ.3</button>
+          <button class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium">ประโยค ป.ธ.9</button>
+          <button class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium">📎 ไฟล์ PDF ส่วนตัว</button>
+        </div>
+
+        <!-- Document Grid (Book Cards) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          
+          <!-- Book Card 1 -->
+          <div class="bg-gradient-to-br from-sky-50/80 to-white p-5 rounded-2xl border border-sky-200 shadow-sm hover:shadow-md hover:border-sky-400 cursor-pointer transition flex flex-col justify-between group book-card-item" data-book-id="dhammapada_1">
+            <div>
+              <div class="flex justify-between items-start mb-3">
+                <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-lg">ประโยค 1-2</span>
+                <span class="text-xs text-sky-600 group-hover:scale-110 transition">📌</span>
+              </div>
+              <h3 class="font-bold text-sky-950 text-base mb-1 group-hover:text-sky-600 transition">ธัมมปทัฏฐกถา ภาค ๑</h3>
+              <p class="text-xs text-slate-500 line-clamp-2">หนังสือหลักสูตรวิชาแปลบาลีเป็นไทย ประโยค 1-2 (ภาคที่ 1 ยมกวรรค)</p>
+            </div>
+            
+            <div class="mt-6 pt-4 border-t border-sky-100">
+              <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+                <span>อ่านล่าสุด: หน้า 24</span>
+                <span class="font-bold text-sky-700">60%</span>
+              </div>
+              <div class="w-full bg-sky-100 h-2 rounded-full overflow-hidden mb-4">
+                <div class="bg-sky-500 h-full rounded-full" style="width: 60%;"></div>
+              </div>
+              <button class="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                <span>📂</span> เปิดอ่านหนังสือ
+              </button>
+            </div>
+          </div>
+
+          <!-- Book Card 2 -->
+          <div class="bg-gradient-to-br from-sky-50/80 to-white p-5 rounded-2xl border border-sky-200 shadow-sm hover:shadow-md hover:border-sky-400 cursor-pointer transition flex flex-col justify-between group book-card-item" data-book-id="kaccayana_1">
+            <div>
+              <div class="flex justify-between items-start mb-3">
+                <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-lg">บาลีไวยากรณ์</span>
+                <span class="text-xs text-slate-400">⭐</span>
+              </div>
+              <h3 class="font-bold text-sky-950 text-base mb-1 group-hover:text-sky-600 transition">กจฺจายนพยากรณ์</h3>
+              <p class="text-xs text-slate-500 line-clamp-2">คัมภีร์ไวยากรณ์บาลีฉบับพื้นฐาน กัปเป สนธิ นาม อาขยาต</p>
+            </div>
+            
+            <div class="mt-6 pt-4 border-t border-sky-100">
+              <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+                <span>อ่านล่าสุด: หน้า 5</span>
+                <span class="font-bold text-sky-700">20%</span>
+              </div>
+              <div class="w-full bg-sky-100 h-2 rounded-full overflow-hidden mb-4">
+                <div class="bg-sky-500 h-full rounded-full" style="width: 20%;"></div>
+              </div>
+              <button class="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                <span>📂</span> เปิดอ่านหนังสือ
+              </button>
+            </div>
+          </div>
+
+          <!-- Book Card 3 -->
+          <div class="bg-gradient-to-br from-sky-50/80 to-white p-5 rounded-2xl border border-sky-200 shadow-sm hover:shadow-md hover:border-sky-400 cursor-pointer transition flex flex-col justify-between group book-card-item" data-book-id="dhammapada_2">
+            <div>
+              <div class="flex justify-between items-start mb-3">
+                <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-lg">ประโยค 1-2</span>
+                <span class="text-xs text-slate-400">⭐</span>
+              </div>
+              <h3 class="font-bold text-sky-950 text-base mb-1 group-hover:text-sky-600 transition">ธัมมปทัฏฐกถา ภาค ๒</h3>
+              <p class="text-xs text-slate-500 line-clamp-2">หนังสือแปลบาลี อัปปมาทวรรค และ จิตตวรรค วรรณนา</p>
+            </div>
+            
+            <div class="mt-6 pt-4 border-t border-sky-100">
+              <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+                <span>ยังไม่ได้เริ่มอ่าน</span>
+                <span class="font-bold text-slate-400">0%</span>
+              </div>
+              <div class="w-full bg-sky-100 h-2 rounded-full overflow-hidden mb-4">
+                <div class="bg-sky-500 h-full rounded-full" style="width: 0%;"></div>
+              </div>
+              <button class="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                <span>📂</span> เปิดอ่านหนังสือ
+              </button>
+            </div>
+          </div>
+
+          <!-- Book Card 4 (PDF Upload Item) -->
+          <div class="bg-gradient-to-br from-slate-50 to-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-sky-400 cursor-pointer transition flex flex-col justify-between group book-card-item" data-book-id="user_pdf_sample">
+            <div>
+              <div class="flex justify-between items-start mb-3">
+                <span class="px-2.5 py-1 bg-sky-100 text-sky-800 text-[10px] font-bold rounded-lg">📎 ไฟล์ PDF ส่วนตัว</span>
+                <span class="text-xs text-slate-400">PDF</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1 group-hover:text-sky-600 transition">เอกสารประกอบการเรียนบาลี.pdf</h3>
+              <p class="text-xs text-slate-500 line-clamp-2">ไฟล์ PDF ที่อัปโหลดเข้ามาในคลังส่วนตัว</p>
+            </div>
+            
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+                <span>ขนาด: 4.2 MB</span>
+                <span class="font-bold text-sky-700">PDF</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-4">
+                <div class="bg-sky-500 h-full rounded-full" style="width: 100%;"></div>
+              </div>
+              <button class="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                <span>📂</span> เปิดอ่านหนังสือ
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ==========================================
+           VIEW B: GOODNOTES READER WORKSPACE MODE
+           (แสดงเมื่อผู้ใช้คลิกเปิดอ่านไฟล์หนังสือ)
+           ========================================== -->
+      <div id="goodnotes-reader-workspace" class="flex-1 flex flex-col overflow-hidden hidden">
+
+        <!-- Top Navigation Bar & Document Tabs (GoodNotes Style) -->
+        <div class="h-11 bg-slate-900 text-white px-3 flex items-center justify-between shrink-0 text-xs border-b border-slate-800">
+          <div class="flex items-center space-x-2">
+            <!-- Back to Dashboard Button -->
+            <button id="back-to-dashboard-btn" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg transition flex items-center gap-1 shadow-sm">
+              <span>⬅️</span> คลังไฟล์
+            </button>
+
+            <!-- Document Tabs Bar -->
+            <div id="document-tabs-bar" class="flex items-center space-x-1 pl-2 border-l border-slate-700">
+              <div class="doc-tab-item active px-3 py-1 bg-sky-900 text-sky-100 font-bold rounded-t-lg border-t-2 border-sky-400 flex items-center gap-2 cursor-pointer">
+                <span id="active-tab-title">📖 ธัมมปทัฏฐกถา ภาค ๑</span>
+                <span class="text-slate-400 hover:text-white" title="ปิดแท็บ">✕</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reader View Controls -->
+          <div class="flex items-center space-x-2">
+            <button id="mode-single-view-btn" class="px-2.5 py-1 bg-slate-800 hover:bg-sky-800 text-sky-200 rounded-md font-semibold">📖 หน้าเดียว</button>
+            <button id="mode-split-view-btn" class="px-2.5 py-1 bg-sky-600 text-white rounded-md font-bold shadow">📖📖 สองหน้าต่าง (Split View)</button>
+          </div>
+        </div>
+
+        <!-- GoodNotes Interactive Annotation Toolbar -->
+        <div class="h-12 bg-sky-50/90 border-b border-sky-100 px-4 flex items-center justify-between shrink-0 text-xs shadow-inner">
+          <!-- Tools Selection -->
+          <div class="flex items-center space-x-1">
+            <button id="tool-select-btn" class="p-1.5 rounded-lg bg-sky-200 text-sky-900 font-bold" title="เมาส์ชี้เลือกคำ">👆 เลือก</button>
+            <button id="tool-laser-btn" class="p-1.5 rounded-lg hover:bg-sky-200 text-slate-700" title="🔴 เลเซอร์ pointer (Fade-out 1.5s)">🔴 เลเซอร์</button>
+            <button id="tool-pencil-btn" class="p-1.5 rounded-lg hover:bg-sky-200 text-slate-700" title="✏️ ดินสอ">✏️ ดินสอ</button>
+            <button id="tool-pen-btn" class="p-1.5 rounded-lg hover:bg-sky-200 text-slate-700" title="🖊️ ปากกา">🖊️ ปากกา</button>
+            <button id="tool-highlighter-btn" class="p-1.5 rounded-lg hover:bg-sky-200 text-slate-700" title="🖍️ ไฮไลต์">🖍️ ไฮไลต์</button>
+            <button id="tool-ruler-btn" class="p-1.5 rounded-lg hover:bg-sky-200 text-slate-700" title="📏 ไม้บรรทัด">📏 ไม้บรรทัด</button>
+          </div>
+
+          <!-- Color Picker & Slider Controls -->
+          <div class="flex items-center space-x-3 border-l border-r border-sky-200 px-3">
+            <!-- 🎨 Color Picker -->
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] text-slate-500">สี:</span>
+              <input type="color" id="canvas-color-picker" value="#0EA5E9" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+            </div>
+
+            <!-- 🎚️ Line Size Range Slider -->
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] text-slate-500">หนา:</span>
+              <input type="range" id="canvas-size-slider" min="1" max="30" value="4" class="w-16 accent-sky-600">
+            </div>
+
+            <!-- 💧 Opacity Range Slider (defaults: Pen=1.0 / Highlighter=0.35) -->
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] text-slate-500">จาง:</span>
+              <input type="range" id="canvas-opacity-slider" min="0.1" max="1" step="0.05" value="1.0" class="w-16 accent-sky-600">
+            </div>
+          </div>
+
+          <!-- Font Size & Actions -->
+          <div class="flex items-center space-x-1">
+            <button id="font-decrease-btn" class="px-2 py-1 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 font-bold">A-</button>
+            <button id="font-increase-btn" class="px-2 py-1 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 font-bold">A+</button>
+            <button id="add-sticky-btn" class="p-1.5 rounded-lg hover:bg-amber-100 text-amber-800" title="💬 แปะ Sticky Note">💬 โน้ต</button>
+            <button id="clear-canvas-btn" class="p-1.5 rounded-lg hover:bg-red-100 text-red-600" title="🧹 ล้างคราบวาด">🧹 ล้าง</button>
+          </div>
+        </div>
+
+        <!-- Reader Workspace Container (Single / Split View) -->
+        <div id="reader-workspace-container" class="flex-1 relative overflow-hidden flex">
+          
+          <!-- Dual Split View Container (เปิด 2 ไฟล์อิสระ) -->
+          <div id="split-view-container" class="w-full h-full flex">
+            <!-- Left Pane (เลือกเปิดหนังสือเล่มที่ 1) -->
+            <div id="left-reader-pane" class="flex-1 border-r border-sky-100 p-6 overflow-y-auto relative reader-canvas-container">
+              <div class="flex items-center justify-between border-b border-sky-100 pb-2 mb-4 bg-sky-50/50 p-2 rounded-xl">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-sky-900">📖 จอซ้าย:</span>
+                  <select id="left-book-select" class="bg-white border border-sky-200 rounded-lg text-xs p-1 font-bold text-sky-900">
+                    <option value="dhammapada_1">ธัมมปทัฏฐกถา ภาค ๑ (บาลีล้วน)</option>
+                    <option value="kaccayana_1">กจฺจายนพยากรณ์</option>
+                    <option value="user_pdf_sample">เอกสารประกอบการเรียนบาลี.pdf</option>
+                  </select>
+                </div>
+                <button id="sync-scroll-btn" class="text-xs bg-sky-100 text-sky-800 px-2 py-1 rounded-lg font-semibold">🔗 Sync Scroll: ON</button>
+              </div>
+              <div id="left-reader-content" class="pali-text">
+                <!-- Rendered Content Left Pane -->
+              </div>
+              <canvas id="left-annotation-canvas" class="annotation-canvas"></canvas>
+            </div>
+
+            <!-- Right Pane (เลือกเปิดหนังสือเล่มที่ 2) -->
+            <div id="right-reader-pane" class="flex-1 p-6 overflow-y-auto relative reader-canvas-container">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-4 bg-slate-50 p-2 rounded-xl">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-700">📖 จอขวา:</span>
+                  <select id="right-book-select" class="bg-white border border-slate-200 rounded-lg text-xs p-1 font-bold text-slate-800">
+                    <option value="dhammapada_1_thai">ธัมมปทัฏฐกถา ภาค ๑ (ฉบับแปลไทย)</option>
+                    <option value="dhammapada_2">ธัมมปทัฏฐกถา ภาค ๒</option>
+                    <option value="kaccayana_1">กจฺจายนพยากรณ์</option>
+                  </select>
+                </div>
+              </div>
+              <div id="right-reader-content" class="pali-text">
+                <!-- Rendered Content Right Pane -->
+              </div>
+              <canvas id="right-annotation-canvas" class="annotation-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Single View Container -->
+          <div id="single-view-container" class="w-full h-full p-8 overflow-y-auto relative reader-canvas-container max-w-4xl mx-auto hidden">
+            <div id="single-reader-content" class="pali-text">
+              <!-- Single Reader Text -->
+            </div>
+            <canvas id="single-annotation-canvas" class="annotation-canvas"></canvas>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+
+    <!-- ------------------------------------------
+         RIGHT SIDEBAR (NOTE WORKSPACE & EXPORT)
+         ------------------------------------------ -->
+    <aside id="right-sidebar" class="w-80 bg-white rounded-2xl shadow-sm border border-sky-100 p-3 flex flex-col shrink-0">
+      <div class="flex items-center justify-between border-b border-sky-100 pb-2 mb-3">
+        <h3 class="font-bold text-sky-900 text-sm flex items-center gap-1.5">
+          <span>📝</span> โน้ตสรุปความส่วนตัว
+        </h3>
+        <span class="text-[10px] text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Auto-Save ☁️</span>
+      </div>
+
+      <!-- Main Textarea Note -->
+      <textarea id="main-note-textarea" placeholder="พิมพ์โน้ตสรุปความ... ใช้ # tag ได้ เช่น #ไวยากรณ์ #คำยาก (ระบบเซฟลง Supabase อัตโนมัติ)"
+        class="w-full h-40 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sky-400 resize-none mb-3"></textarea>
+
+      <!-- Sticky Notes List -->
+      <div class="flex-1 overflow-y-auto">
+        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">รายการโน้ตย่อทั้งหมด</h4>
+        <div id="saved-notes-list" class="space-y-2">
+          <!-- Saved Notes Rendered Here -->
+        </div>
+      </div>
+
+      <!-- Export Button -->
+      <button id="export-note-modal-btn" class="mt-2 w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center justify-center gap-2">
+        📤 ส่งออกโน้ต (Export Note)
+      </button>
+    </aside>
+
+  </div>
+
+
+  <!-- ==========================================
+       MODALS & DIALOGS
+       ========================================== -->
+
+  <!-- AUTH MODAL (LOGIN & REGISTER) -->
+  <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-sky-100 text-slate-800 relative">
+      <button id="close-auth-modal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      
+      <!-- Login View -->
+      <div id="auth-login-view" class="space-y-4">
+        <h3 class="text-2xl font-extrabold text-sky-900">เข้าสู่ระบบ Lb.Palilight</h3>
+        <p class="text-xs text-slate-500">กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน</p>
+        
+        <form id="login-form" class="space-y-3">
+          <input type="email" id="login-email" placeholder="อีเมล หรือ เบอร์โทรศัพท์" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+          <input type="password" id="login-password" placeholder="รหัสผ่าน" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+          
+          <div class="text-right">
+            <button type="button" id="forgot-pass-btn" class="text-xs text-sky-600 hover:underline">ลืมรหัสผ่าน?</button>
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-sm shadow-md transition">เข้าสู่ระบบ</button>
+        </form>
+
+        <div class="relative text-center my-4">
+          <span class="bg-white px-2 text-xs text-slate-400 relative z-10">-- OR --</span>
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+        </div>
+
+        <button id="google-login-btn" class="w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition">
+          🔍 เข้าสู่ระบบด้วย Google
+        </button>
+
+        <p class="text-xs text-center text-slate-500 pt-2">
+          ยังไม่มีบัญชี? <button id="switch-to-register" class="text-sky-600 font-bold hover:underline">สมัครใช้งาน</button>
+        </p>
+      </div>
+
+      <!-- Register View -->
+      <div id="auth-register-view" class="space-y-4 hidden">
+        <h3 class="text-2xl font-extrabold text-sky-900">สมัครสมาชิก</h3>
+        <form id="register-form" class="space-y-3 text-xs">
+          <input type="text" id="reg-name" placeholder="ชื่อที่แสดง (Display Name)" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          <input type="email" id="reg-email" placeholder="อีเมล" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          <input type="password" id="reg-pass" placeholder="รหัสผ่าน" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          <button type="submit" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-sm shadow-md">สมัครใช้งาน</button>
+        </form>
+        <p class="text-xs text-center text-slate-500 pt-2">
+          มีบัญชีอยู่แล้ว? <button id="switch-to-login" class="text-sky-600 font-bold hover:underline">เข้าสู่ระบบ</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SETTINGS MODAL (5 TABS) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-sky-100 overflow-hidden text-slate-800">
+      <div class="p-4 bg-sky-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-lg">⚙️ ตั้งค่า & โปรไฟล์ผู้ใช้</h3>
+        <button id="close-settings-modal" class="text-sky-200 hover:text-white">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="space-y-2 text-xs">
+          <label class="font-bold text-slate-700">ธีมการแสดงผล:</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button class="p-2 border rounded-xl bg-sky-50 font-bold text-sky-900 border-sky-400">Sky Light</button>
+            <button class="p-2 border rounded-xl bg-slate-100 font-bold text-slate-800 border-slate-300">Soft Slate</button>
+            <button class="p-2 border rounded-xl bg-slate-900 font-bold text-white border-slate-800">Dark Navy</button>
+          </div>
+        </div>
+        <button id="logout-btn" class="w-full py-2.5 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-xs transition">
+          🚪 ออกจากระบบ (Logout)
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- READING STATS MODAL -->
+  <div id="stats-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-sky-100 overflow-hidden text-slate-800 p-6 relative">
+      <button id="close-stats-modal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">✕</button>
+      <h3 class="text-xl font-extrabold text-sky-900 mb-4">📊 สถิติการอ่านของฉัน</h3>
+      <div id="stats-dashboard-container">
+        <!-- Stats Engine Renders Content -->
+      </div>
+    </div>
+  </div>
+
+
+  <!-- JS Module App Hub -->
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

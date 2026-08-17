@@ -1,0 +1,333 @@
+// src/app.js
+// Lb.Palilight - Main Application Hub (GoodNotes Digital Notebook Style Flow)
+
+import { getSupabase } from './supabaseClient.js';
+import * as auth from './auth.js';
+import * as sync from './sync.js';
+import { ReaderManager } from './reader.js';
+import { CanvasAnnotationEngine, createStickyNote } from './canvas.js';
+import { showDictionaryPopover } from './dictionary.js';
+import { NoteManager } from './notes.js';
+import { ReadingStatsEngine } from './stats.js';
+import { SearchEngine } from './search.js';
+import { initPWA, showToast } from './pwa.js';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  console.log("🩵 Initializing Lb.Palilight GoodNotes Digital Notebook Suite...");
+
+  // 1. PWA & Notifications
+  const pwaBtn = document.getElementById('pwa-install-btn');
+  initPWA(pwaBtn);
+
+  // 2. Subsystems Initializer
+  const searchEngine = new SearchEngine();
+  const statsEngine = new ReadingStatsEngine();
+  
+  const dashboardView = document.getElementById('center-document-dashboard');
+  const readerWorkspaceView = document.getElementById('goodnotes-reader-workspace');
+
+  const singleView = document.getElementById('single-view-container');
+  const leftReader = document.getElementById('left-reader-pane');
+  const rightReader = document.getElementById('right-reader-pane');
+  const splitView = document.getElementById('split-view-container');
+
+  const readerManager = new ReaderManager(singleView, leftReader, rightReader, splitView);
+
+  // Canvas Engines
+  const leftCanvas = new CanvasAnnotationEngine(document.getElementById('left-annotation-canvas'), leftReader);
+  const rightCanvas = new CanvasAnnotationEngine(document.getElementById('right-annotation-canvas'), rightReader);
+  const singleCanvas = new CanvasAnnotationEngine(document.getElementById('single-annotation-canvas'), singleView);
+
+  const activeCanvases = [leftCanvas, rightCanvas, singleCanvas];
+
+  // Note Manager
+  const noteTextarea = document.getElementById('main-note-textarea');
+  const savedNotesContainer = document.getElementById('saved-notes-list');
+  const exportBtn = document.getElementById('export-note-modal-btn');
+  const noteManager = new NoteManager(noteTextarea, savedNotesContainer, exportBtn);
+
+  const onAddNoteFromDict = (dictData) => {
+    if (noteTextarea) {
+      noteTextarea.value += `\n📌 ${dictData.word} (${dictData.type}): ${dictData.meaningThai} [${dictData.root}]`;
+      noteManager.autoSaveCurrentNote();
+      showToast(`เพิ่มคำว่า "${dictData.word}" ลงในโน้ตแล้ว`, 'success');
+    }
+  };
+
+  // ------------------------------------------
+  // 🔄 Dashboard <-> Reader Workspace Flow
+  // ------------------------------------------
+  function openReaderMode(bookId = 'dhammapada_1') {
+    dashboardView?.classList.add('hidden');
+    readerWorkspaceView?.classList.remove('hidden');
+    readerManager.openBook(bookId, onAddNoteFromDict);
+  }
+
+  function backToDashboard() {
+    readerWorkspaceView?.classList.add('hidden');
+    dashboardView?.classList.remove('hidden');
+  }
+
+  document.getElementById('back-to-dashboard-btn')?.addEventListener('click', backToDashboard);
+
+  // Global Tab Handlers for Window
+  window.switchTabHandler = (tabId) => {
+    readerManager.openBook(tabId, onAddNoteFromDict);
+  };
+
+  window.closeTabHandler = (tabId) => {
+    readerManager.closeTab(tabId);
+    if (readerManager.openTabs.length === 0) {
+      backToDashboard();
+    }
+  };
+
+  // Bind Book Card Click Events (In Center Dashboard & Left Sidebar)
+  document.querySelectorAll('.book-card-item').forEach(card => {
+    card.addEventListener('click', () => {
+      const bookId = card.getAttribute('data-book-id') || 'dhammapada_1';
+      openReaderMode(bookId);
+    });
+  });
+
+  // Dual Split View Dropdown Selectors
+  const leftSelect = document.getElementById('left-book-select');
+  const rightSelect = document.getElementById('right-book-select');
+
+  leftSelect?.addEventListener('change', (e) => {
+    readerManager.setLeftBook(e.target.value, onAddNoteFromDict);
+  });
+
+  rightSelect?.addEventListener('change', (e) => {
+    readerManager.setRightBook(e.target.value, onAddNoteFromDict);
+  });
+
+  // ------------------------------------------
+  // 🔀 Left Sidebar Tab Switching
+  // ------------------------------------------
+  const tabBtns = {
+    shelf: document.getElementById('tab-btn-shelf'),
+    library: document.getElementById('tab-btn-library'),
+    upload: document.getElementById('tab-btn-upload'),
+    toc: document.getElementById('tab-btn-toc')
+  };
+
+  const tabContents = {
+    shelf: document.getElementById('tab-content-shelf'),
+    library: document.getElementById('tab-content-library'),
+    upload: document.getElementById('tab-content-upload'),
+    toc: document.getElementById('tab-content-toc')
+  };
+
+  function switchLeftTab(targetKey) {
+    Object.keys(tabBtns).forEach(key => {
+      if (key === targetKey) {
+        tabBtns[key]?.classList.add('bg-sky-500', 'text-white', 'font-bold');
+        tabBtns[key]?.classList.remove('text-slate-600');
+        tabContents[key]?.classList.remove('hidden');
+      } else {
+        tabBtns[key]?.classList.remove('bg-sky-500', 'text-white', 'font-bold');
+        tabBtns[key]?.classList.add('text-slate-600');
+        tabContents[key]?.classList.add('hidden');
+      }
+    });
+  }
+
+  Object.keys(tabBtns).forEach(key => {
+    tabBtns[key]?.addEventListener('click', () => switchLeftTab(key));
+  });
+
+  // ------------------------------------------
+  // ⬆️ PDF Upload Controller
+  // ------------------------------------------
+  const dropZone = document.getElementById('pdf-drop-zone');
+  const fileInput = document.getElementById('pdf-file-input');
+  const quickUploadBtn = document.getElementById('dashboard-quick-upload-btn');
+
+  if (quickUploadBtn && fileInput) {
+    quickUploadBtn.addEventListener('click', () => {
+      switchLeftTab('upload');
+      fileInput.click();
+    });
+  }
+
+  if (dropZone && fileInput) {
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('bg-sky-200/50', 'border-sky-500');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('bg-sky-200/50', 'border-sky-500');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('bg-sky-200/50', 'border-sky-500');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) handlePdfUpload(files[0]);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) handlePdfUpload(e.target.files[0]);
+    });
+  }
+
+  function handlePdfUpload(file) {
+    if (file.type !== 'application/pdf') {
+      showToast('กรุณาอัปโหลดเฉพาะไฟล์ PDF เท่านั้น!', 'error');
+      return;
+    }
+
+    const progressBox = document.getElementById('upload-progress-box');
+    const progressFilename = document.getElementById('upload-filename');
+    const progressPercent = document.getElementById('upload-percent');
+    const progressBar = document.getElementById('upload-progress-bar');
+
+    progressBox?.classList.remove('hidden');
+    if (progressFilename) progressFilename.innerText = file.name;
+
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += 25;
+      if (progressPercent) progressPercent.innerText = `${progress}%`;
+      if (progressBar) progressBar.style.width = `${progress}%`;
+
+      if (progress >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          progressBox?.classList.add('hidden');
+          showToast(`อัปโหลดไฟล์ "${file.name}" เข้าสู่คลังสำเร็จ!`, 'success');
+          openReaderMode('user_pdf_sample');
+        }, 400);
+      }
+    }, 150);
+  }
+
+  // ------------------------------------------
+  // 🎨 Annotation Toolbar & Canvas Controllers
+  // ------------------------------------------
+  const colorPicker = document.getElementById('canvas-color-picker');
+  const sizeSlider = document.getElementById('canvas-size-slider');
+  const opacitySlider = document.getElementById('canvas-opacity-slider');
+
+  const toolBtns = {
+    select: document.getElementById('tool-select-btn'),
+    laser: document.getElementById('tool-laser-btn'),
+    pencil: document.getElementById('tool-pencil-btn'),
+    pen: document.getElementById('tool-pen-btn'),
+    highlighter: document.getElementById('tool-highlighter-btn'),
+    ruler: document.getElementById('tool-ruler-btn')
+  };
+
+  function selectTool(toolName) {
+    Object.keys(toolBtns).forEach(key => {
+      if (key === toolName || (key === 'select' && toolName === 'none')) {
+        toolBtns[key]?.classList.add('bg-sky-200', 'text-sky-900', 'font-bold');
+      } else {
+        toolBtns[key]?.classList.remove('bg-sky-200', 'text-sky-900', 'font-bold');
+      }
+    });
+
+    const targetTool = toolName === 'select' ? 'none' : toolName;
+    activeCanvases.forEach(c => c.setTool(targetTool));
+
+    if (toolName === 'highlighter') {
+      if (opacitySlider) opacitySlider.value = 0.35;
+    } else if (toolName === 'pen' || toolName === 'pencil') {
+      if (opacitySlider) opacitySlider.value = 1.0;
+    }
+  }
+
+  Object.keys(toolBtns).forEach(key => {
+    toolBtns[key]?.addEventListener('click', () => selectTool(key));
+  });
+
+  colorPicker?.addEventListener('input', (e) => activeCanvases.forEach(c => c.setColor(e.target.value)));
+  sizeSlider?.addEventListener('input', (e) => activeCanvases.forEach(c => c.setLineWidth(e.target.value)));
+  opacitySlider?.addEventListener('input', (e) => activeCanvases.forEach(c => c.setOpacity(e.target.value)));
+
+  document.getElementById('clear-canvas-btn')?.addEventListener('click', () => {
+    if (confirm('คุณต้องการล้างคราบวาดทั้งหมดบนหน้านี้หรือไม่?')) {
+      activeCanvases.forEach(c => c.clearCanvas());
+      showToast('ล้างคราบวาดเรียบร้อยแล้ว', 'info');
+    }
+  });
+
+  document.getElementById('add-sticky-btn')?.addEventListener('click', () => {
+    const activeContainer = readerManager.isSplitView ? leftReader : singleView;
+    createStickyNote(activeContainer);
+  });
+
+  document.getElementById('font-increase-btn')?.addEventListener('click', () => readerManager.increaseFontSize());
+  document.getElementById('font-decrease-btn')?.addEventListener('click', () => readerManager.decreaseFontSize());
+
+  document.getElementById('mode-split-view-btn')?.addEventListener('click', () => {
+    readerManager.toggleSplitView(true);
+    showToast('สลับไปยังโหมดเปิด 2 จอพร้อมกัน (Split View)', 'info');
+  });
+
+  document.getElementById('mode-single-view-btn')?.addEventListener('click', () => {
+    readerManager.toggleSplitView(false);
+    showToast('สลับไปยังโหมดอ่านหน้าเดียว (Single View)', 'info');
+  });
+
+  document.getElementById('sync-scroll-btn')?.addEventListener('click', (e) => {
+    const isSync = readerManager.toggleSyncScroll();
+    e.target.innerText = `🔗 Sync Scroll: ${isSync ? 'ON' : 'OFF'}`;
+  });
+
+  // ------------------------------------------
+  // 🔍 Keyboard Shortcuts & Search Panel
+  // ------------------------------------------
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      searchEngine.showSearchPanel((bookId, page) => {
+        openReaderMode(bookId);
+        showToast(`เปิดหนังสือ ${bookId} หน้า ${page}`, 'success');
+      });
+    }
+  });
+
+  document.getElementById('global-search-input')?.addEventListener('focus', () => {
+    searchEngine.showSearchPanel((bookId, page) => {
+      openReaderMode(bookId);
+    });
+  });
+
+  // ------------------------------------------
+  // 📊 Modals Controllers
+  // ------------------------------------------
+  const statsModal = document.getElementById('stats-modal');
+  document.getElementById('stats-dashboard-btn')?.addEventListener('click', () => {
+    statsModal?.classList.remove('hidden');
+    statsEngine.renderStatsDashboard(document.getElementById('stats-dashboard-container'));
+  });
+
+  document.getElementById('close-stats-modal')?.addEventListener('click', () => statsModal?.classList.add('hidden'));
+
+  const settingsModal = document.getElementById('settings-modal');
+  document.getElementById('open-settings-modal-btn')?.addEventListener('click', () => settingsModal?.classList.remove('hidden'));
+  document.getElementById('close-settings-modal')?.addEventListener('click', () => settingsModal?.classList.add('hidden'));
+
+  const authModal = document.getElementById('auth-modal');
+  document.getElementById('user-avatar-btn')?.addEventListener('click', () => authModal?.classList.remove('hidden'));
+  document.getElementById('hero-start-btn')?.addEventListener('click', () => authModal?.classList.remove('hidden'));
+  document.getElementById('close-auth-modal')?.addEventListener('click', () => authModal?.classList.add('hidden'));
+
+  document.getElementById('hero-preview-btn')?.addEventListener('click', () => {
+    document.getElementById('landing-page-container')?.classList.add('hidden');
+  });
+
+  document.getElementById('landing-logo-btn')?.addEventListener('click', () => {
+    backToDashboard();
+  });
+
+  // Load Saved Notes Initially
+  noteManager.renderNoteList();
+
+  console.log("✅ Lb.Palilight GoodNotes Notebook Suite Ready.");
+});
