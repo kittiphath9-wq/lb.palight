@@ -8,7 +8,7 @@
   <!-- PWA Web Manifest & Theme -->
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0EA5E9">
-  <link rel="icon" type="image/svg+xml" href="./images/app_logo.svg">
+  <link rel="icon" type="image/png" href="./assets/assetslogo.png.png">
 
   <!-- Google Fonts Sarabun -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,11 +34,15 @@
     <section class="relative min-h-[90vh] bg-gradient-to-b from-sky-950 via-sky-900 to-slate-900 flex flex-col items-center justify-center p-6 text-center">
       <div class="max-w-4xl space-y-6">
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-800/60 border border-sky-400/30 text-sky-200 text-xs font-semibold backdrop-blur-md">
-          <span>✨</span> คลังพระไตรปิฎก & หนังสือบาลีออนไลน์ ยุคใหม่
+          <img src="./assets/assetslogo.png.png" alt="Logo" class="w-5 h-5 object-contain">
+          <span>คลังพระไตรปิฎก &amp; หนังสือบาลีออนไลน์ ยุคใหม่</span>
         </div>
-        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight">
-          🩵 Lb.Palilight
-        </h1>
+        <div class="flex items-center justify-center gap-3">
+          <img src="./assets/assetslogo.png.png" alt="Lb.Palilight Brand Logo" class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-lg">
+          <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight">
+            Lb.Palilight
+          </h1>
+        </div>
         <p class="text-lg sm:text-xl text-sky-200 font-light max-w-2xl mx-auto">
           อ่าน สัมผัส และศึกษาอักขรวิธีบาลีได้อย่างสะดวกสบาย ด้วยธีมสีฟ้าถนอมสายตา ระบบเปิดอ่าน 2 จอพร้อมกัน และพจนานุกรมคลิกดูได้ทันที
         </p>
@@ -452,76 +456,186 @@
        MODALS & DIALOGS
        ========================================== -->
 
-  <!-- AUTH MODAL (LOGIN & REGISTER) -->
+  <!-- AUTH MODAL (LOGIN, REGISTER, OTP, RESET PASSWORD) -->
   <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 hidden">
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-sky-100 text-slate-800 relative">
-      <button id="close-auth-modal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      <button id="close-auth-modal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-lg w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition">✕</button>
       
+      <!-- Brand Logo Header in Modal -->
+      <div class="flex items-center gap-3 mb-4">
+        <img src="./assets/assetslogo.png.png" alt="Lb.Palilight Logo" class="w-10 h-10 object-contain rounded-xl shadow-sm">
+        <div>
+          <h2 class="text-xl font-bold text-sky-950">Lb.Palilight</h2>
+          <p class="text-[11px] text-sky-600 font-semibold">คลังพระไตรปิฎก &amp; หนังสือบาลีออนไลน์</p>
+        </div>
+      </div>
+
       <!-- Login View -->
       <div id="auth-login-view" class="space-y-4">
-        <h3 class="text-2xl font-extrabold text-sky-900">เข้าสู่ระบบ Lb.Palilight</h3>
-        <p class="text-xs text-slate-500">กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน</p>
+        <div>
+          <h3 class="text-xl font-extrabold text-sky-900">เข้าสู่ระบบ</h3>
+          <p class="text-xs text-slate-500 mt-0.5">กรอกอีเมลและรหัสผ่านเพื่อซิงค์ข้อมูลโน้ตและคลังหนังสือส่วนตัว</p>
+        </div>
         
         <form id="login-form" class="space-y-3">
-          <input type="email" id="login-email" placeholder="อีเมล หรือ เบอร์โทรศัพท์" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
-          <input type="password" id="login-password" placeholder="รหัสผ่าน" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">อีเมลผู้ใช้งาน</label>
+            <input type="email" id="login-email" placeholder="example@email.com" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">รหัสผ่าน</label>
+            <input type="password" id="login-password" placeholder="••••••••" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+          </div>
           
           <div class="text-right">
-            <button type="button" id="forgot-pass-btn" class="text-xs text-sky-600 hover:underline">ลืมรหัสผ่าน?</button>
+            <button type="button" id="forgot-pass-btn" class="text-xs text-sky-600 font-semibold hover:underline">ลืมรหัสผ่าน / ยืนยัน OTP?</button>
           </div>
 
-          <button type="submit" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-sm shadow-md transition">เข้าสู่ระบบ</button>
+          <button type="submit" id="login-submit-btn" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>🔑</span> เข้าสู่ระบบ
+          </button>
         </form>
 
         <div class="relative text-center my-4">
-          <span class="bg-white px-2 text-xs text-slate-400 relative z-10">-- OR --</span>
+          <span class="bg-white px-2 text-xs text-slate-400 relative z-10">หรือเข้าสู่ระบบด้วย</span>
           <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
         </div>
 
-        <button id="google-login-btn" class="w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition">
-          🔍 เข้าสู่ระบบด้วย Google
+        <button id="google-login-btn" class="w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition text-slate-700">
+          <span>🌐</span> เข้าสู่ระบบด้วย Google
         </button>
 
         <p class="text-xs text-center text-slate-500 pt-2">
-          ยังไม่มีบัญชี? <button id="switch-to-register" class="text-sky-600 font-bold hover:underline">สมัครใช้งาน</button>
+          ยังไม่มีบัญชีสมาชิก? <button id="switch-to-register" class="text-sky-600 font-bold hover:underline">สมัครใช้งานฟรี</button>
         </p>
       </div>
 
       <!-- Register View -->
       <div id="auth-register-view" class="space-y-4 hidden">
-        <h3 class="text-2xl font-extrabold text-sky-900">สมัครสมาชิก</h3>
+        <div>
+          <h3 class="text-xl font-extrabold text-sky-900">สมัครสมาชิกใหม่</h3>
+          <p class="text-xs text-slate-500 mt-0.5">สร้างบัญชีผู้ใช้เพื่อเก็บบันทึกโน้ตและหนังสืออัปโหลด</p>
+        </div>
+
         <form id="register-form" class="space-y-3 text-xs">
-          <input type="text" id="reg-name" placeholder="ชื่อที่แสดง (Display Name)" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
-          <input type="email" id="reg-email" placeholder="อีเมล" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
-          <input type="password" id="reg-pass" placeholder="รหัสผ่าน" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
-          <button type="submit" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-sm shadow-md">สมัครใช้งาน</button>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อที่แสดง (Display Name)</label>
+            <input type="text" id="reg-name" placeholder="พระมหา... / คุณ..." required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">อีเมล</label>
+            <input type="email" id="reg-email" placeholder="example@email.com" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
+            <input type="password" id="reg-pass" placeholder="••••••••" minlength="6" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ระดับชั้นบาลีที่กำลังศึกษา</label>
+            <select id="reg-pali-level" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+              <option value="บาลีไวยากรณ์">บาลีไวยากรณ์ (ผู้เริ่มต้น)</option>
+              <option value="ป.ธ.1-2">ประโยค 1-2</option>
+              <option value="ป.ธ.3">ประโยค ป.ธ.3</option>
+              <option value="ป.ธ.4">ประโยค ป.ธ.4</option>
+              <option value="ป.ธ.5">ประโยค ป.ธ.5</option>
+              <option value="ป.ธ.6">ประโยค ป.ธ.6</option>
+              <option value="ป.ธ.7">ประโยค ป.ธ.7</option>
+              <option value="ป.ธ.8">ประโยค ป.ธ.8</option>
+              <option value="ป.ธ.9">ประโยค ป.ธ.9</option>
+            </select>
+          </div>
+          
+          <button type="submit" id="register-submit-btn" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>✨</span> สมัครใช้งานฟรี
+          </button>
         </form>
+        
         <p class="text-xs text-center text-slate-500 pt-2">
           มีบัญชีอยู่แล้ว? <button id="switch-to-login" class="text-sky-600 font-bold hover:underline">เข้าสู่ระบบ</button>
         </p>
       </div>
+
+      <!-- Forgot Password & OTP View -->
+      <div id="auth-otp-view" class="space-y-4 hidden">
+        <div>
+          <h3 class="text-xl font-extrabold text-sky-900">ลืมรหัสผ่าน / ยืนยัน OTP</h3>
+          <p class="text-xs text-slate-500 mt-0.5">ระบุอีเมลเพื่อรับลิงก์ตั้งรหัสผ่านใหม่ หรือกรอกรหัส OTP 6 หลัก</p>
+        </div>
+
+        <form id="request-reset-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">อีเมลผู้ใช้งาน</label>
+            <input type="email" id="reset-email" placeholder="example@email.com" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-xs shadow-md transition">
+            📩 ส่งรหัส OTP / ลิงก์ไปยังอีเมล
+          </button>
+        </form>
+
+        <div class="border-t border-slate-200 pt-3">
+          <form id="verify-otp-form" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">กรอกรหัส OTP (6 หลัก)</label>
+              <input type="text" id="otp-token" placeholder="123456" maxlength="6" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-center tracking-widest font-mono font-bold focus:outline-none focus:ring-2 focus:ring-sky-400">
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs shadow-md transition">
+              ✅ ยืนยันรหัส OTP
+            </button>
+          </form>
+        </div>
+
+        <p class="text-xs text-center text-slate-500 pt-1">
+          <button id="back-to-login-from-otp" class="text-sky-600 font-bold hover:underline">⬅️ กลับไปหน้าเข้าสู่ระบบ</button>
+        </p>
+      </div>
+
     </div>
   </div>
 
 
-  <!-- SETTINGS MODAL (5 TABS) -->
+  <!-- SETTINGS MODAL (5 TABS & PROFILE MANAGEMENT) -->
   <div id="settings-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 hidden">
     <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-sky-100 overflow-hidden text-slate-800">
+      <!-- Modal Header -->
       <div class="p-4 bg-sky-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-lg">⚙️ ตั้งค่า & โปรไฟล์ผู้ใช้</h3>
-        <button id="close-settings-modal" class="text-sky-200 hover:text-white">✕</button>
+        <div class="flex items-center gap-2">
+          <img src="./assets/assetslogo.png.png" alt="Logo" class="w-6 h-6 object-contain rounded">
+          <h3 class="font-bold text-base">⚙️ ตั้งค่า &amp; โปรไฟล์ผู้ใช้</h3>
+        </div>
+        <button id="close-settings-modal" class="text-sky-200 hover:text-white text-lg">✕</button>
       </div>
-      <div class="p-6 space-y-4">
+
+      <div class="p-6 space-y-5">
+        <!-- User Profile Card (Dynamic Rendered) -->
+        <div id="user-profile-card" class="p-4 bg-gradient-to-r from-sky-50 to-white rounded-2xl border border-sky-200 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="user-profile-avatar" class="w-12 h-12 rounded-xl bg-sky-500 text-white font-bold text-lg flex items-center justify-center shadow-sm">
+              👤
+            </div>
+            <div>
+              <h4 id="user-profile-name" class="font-bold text-slate-900 text-sm">ผู้ใช้งานทั่วไป (Guest)</h4>
+              <p id="user-profile-email" class="text-xs text-slate-500">ไม่ได้เข้าสู่ระบบ</p>
+              <span id="user-profile-level" class="inline-block text-[10px] bg-sky-100 text-sky-800 font-semibold px-2 py-0.5 rounded-md mt-1">โหมดใช้งานทั่วไป</span>
+            </div>
+          </div>
+          <button id="settings-login-btn" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition">
+            เข้าสู่ระบบ
+          </button>
+        </div>
+
+        <!-- Theme Selection -->
         <div class="space-y-2 text-xs">
-          <label class="font-bold text-slate-700">ธีมการแสดงผล:</label>
+          <label class="font-bold text-slate-700">ธีมการแสดงผล (Theme):</label>
           <div class="grid grid-cols-3 gap-2">
-            <button class="p-2 border rounded-xl bg-sky-50 font-bold text-sky-900 border-sky-400">Sky Light</button>
-            <button class="p-2 border rounded-xl bg-slate-100 font-bold text-slate-800 border-slate-300">Soft Slate</button>
-            <button class="p-2 border rounded-xl bg-slate-900 font-bold text-white border-slate-800">Dark Navy</button>
+            <button class="p-2.5 border rounded-xl bg-sky-50 font-bold text-sky-900 border-sky-400 text-center hover:shadow-sm transition">Sky Light</button>
+            <button class="p-2.5 border rounded-xl bg-slate-100 font-bold text-slate-800 border-slate-300 text-center hover:shadow-sm transition">Soft Slate</button>
+            <button class="p-2.5 border rounded-xl bg-slate-900 font-bold text-white border-slate-800 text-center hover:shadow-sm transition">Dark Navy</button>
           </div>
         </div>
-        <button id="logout-btn" class="w-full py-2.5 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-xs transition">
-          🚪 ออกจากระบบ (Logout)
+
+        <!-- Logout Button (Hidden when not logged in) -->
+        <button id="logout-btn" class="hidden w-full py-2.5 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-xs shadow transition flex items-center justify-center gap-2">
+          <span>🚪</span> ออกจากระบบ (Sign Out)
         </button>
       </div>
     </div>
