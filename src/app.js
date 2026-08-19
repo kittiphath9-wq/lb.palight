@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // ------------------------------------------
-  // 🎨 Annotation Toolbar & Canvas Controllers
+  // 🖊️ Annotation Toolbar & Canvas Controllers
   // ------------------------------------------
   const colorPicker = document.getElementById('canvas-color-picker');
   const sizeSlider = document.getElementById('canvas-size-slider');
@@ -236,8 +236,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (toolName === 'highlighter') {
       if (opacitySlider) opacitySlider.value = 0.35;
+      activeCanvases.forEach(c => c.setOpacity(0.35));
     } else if (toolName === 'pen' || toolName === 'pencil') {
       if (opacitySlider) opacitySlider.value = 1.0;
+      activeCanvases.forEach(c => c.setOpacity(1.0));
     }
   }
 
@@ -255,6 +257,176 @@ document.addEventListener('DOMContentLoaded', async () => {
       showToast('ล้างคราบวาดเรียบร้อยแล้ว', 'info');
     }
   });
+
+  // ------------------------------------------
+  // 📖 1. Fullscreen Reader Mode Controller
+  // ------------------------------------------
+  let isFullscreenReader = false;
+  const fullscreenBtn = document.getElementById('fullscreen-reader-btn');
+  const leftSidebar = document.getElementById('left-sidebar');
+  const rightSidebar = document.getElementById('right-sidebar');
+  const resizerLeft = document.getElementById('resizer-left');
+  const resizerRight = document.getElementById('resizer-right');
+
+  fullscreenBtn?.addEventListener('click', () => {
+    isFullscreenReader = !isFullscreenReader;
+    if (isFullscreenReader) {
+      leftSidebar?.classList.add('hidden');
+      rightSidebar?.classList.add('hidden');
+      resizerLeft?.classList.add('hidden');
+      resizerRight?.classList.add('hidden');
+      fullscreenBtn.innerHTML = '<span>🗗</span> ย่อขนาด';
+      fullscreenBtn.classList.replace('bg-sky-700', 'bg-amber-600');
+      showToast('เข้าสู่โหมดขยายเต็มจอ (Fullscreen)', 'info');
+    } else {
+      leftSidebar?.classList.remove('hidden');
+      rightSidebar?.classList.remove('hidden');
+      resizerLeft?.classList.remove('hidden');
+      resizerRight?.classList.remove('hidden');
+      fullscreenBtn.innerHTML = '<span>⛶</span> ขยายเต็มจอ';
+      fullscreenBtn.classList.replace('bg-amber-600', 'bg-sky-700');
+      showToast('ออกจากโหมดขยายเต็มจอ', 'info');
+    }
+    setTimeout(() => activeCanvases.forEach(c => c.initCanvasSize()), 200);
+  });
+
+  // ------------------------------------------
+  // ↔️ 2. Resizable Panels Controller (Left/Center/Right)
+  // ------------------------------------------
+  (function initPanelResizers() {
+    const leftSide = document.getElementById('left-sidebar');
+    const rightSide = document.getElementById('right-sidebar');
+
+    if (resizerLeft && leftSide) {
+      let isDraggingLeft = false;
+      resizerLeft.addEventListener('mousedown', (e) => {
+        isDraggingLeft = true;
+        resizerLeft.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDraggingLeft) return;
+        const newWidth = Math.max(180, Math.min(e.clientX - 12, 480));
+        leftSide.style.width = `${newWidth}px`;
+        activeCanvases.forEach(c => c.initCanvasSize());
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (isDraggingLeft) {
+          isDraggingLeft = false;
+          resizerLeft.classList.remove('dragging');
+          document.body.style.cursor = 'default';
+        }
+      });
+    }
+
+    if (resizerRight && rightSide) {
+      let isDraggingRight = false;
+      resizerRight.addEventListener('mousedown', (e) => {
+        isDraggingRight = true;
+        resizerRight.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDraggingRight) return;
+        const newWidth = Math.max(180, Math.min(window.innerWidth - e.clientX - 12, 480));
+        rightSide.style.width = `${newWidth}px`;
+        activeCanvases.forEach(c => c.initCanvasSize());
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (isDraggingRight) {
+          isDraggingRight = false;
+          resizerRight.classList.remove('dragging');
+          document.body.style.cursor = 'default';
+        }
+      });
+    }
+  })();
+
+  // ------------------------------------------
+  // 🎨 3. Theme Switcher (Sky Light / Dark Navy / Sepia)
+  // ------------------------------------------
+  function setTheme(themeName) {
+    document.body.classList.remove('theme-sky', 'theme-slate', 'theme-dark', 'theme-sepia');
+    if (themeName !== 'theme-sky') {
+      document.body.classList.add(themeName);
+    }
+    localStorage.setItem('lb_theme', themeName);
+
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    if (themeToggleBtn) {
+      themeToggleBtn.innerText = themeName === 'theme-dark' ? '🌙' : themeName === 'theme-sepia' ? '📜' : '🩵';
+    }
+
+    document.querySelectorAll('.theme-select-btn').forEach(btn => {
+      if (btn.getAttribute('data-theme') === themeName) {
+        btn.classList.add('ring-2', 'ring-sky-500', 'border-sky-500');
+      } else {
+        btn.classList.remove('ring-2', 'ring-sky-500', 'border-sky-500');
+      }
+    });
+  }
+
+  const savedTheme = localStorage.getItem('lb_theme') || 'theme-sky';
+  setTheme(savedTheme);
+
+  document.querySelectorAll('.theme-select-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = btn.getAttribute('data-theme');
+      setTheme(theme);
+      showToast(`สลับธีมเป็น ${theme === 'theme-dark' ? 'Dark Navy' : theme === 'theme-sepia' ? 'Sepia Paper' : 'Sky Light'}`, 'info');
+    });
+  });
+
+  document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+    const current = document.body.classList.contains('theme-dark') ? 'theme-dark' : document.body.classList.contains('theme-sepia') ? 'theme-sepia' : 'theme-sky';
+    const nextTheme = current === 'theme-sky' ? 'theme-dark' : current === 'theme-dark' ? 'theme-sepia' : 'theme-sky';
+    setTheme(nextTheme);
+    showToast(`สลับธีมเป็น ${nextTheme === 'theme-dark' ? 'Dark Navy' : nextTheme === 'theme-sepia' ? 'Sepia Paper' : 'Sky Light'}`, 'info');
+  });
+
+  // ------------------------------------------
+  // 🏷️ 4. Level Filter Buttons (ป.ธ.1 - ป.ธ.9)
+  // ------------------------------------------
+  const levelFilterBtns = document.querySelectorAll('.level-filter-btn');
+  levelFilterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const selectedLevel = btn.getAttribute('data-level');
+
+      levelFilterBtns.forEach(b => {
+        b.classList.remove('bg-sky-500', 'text-white', 'font-bold', 'shadow-sm');
+        b.classList.add('bg-slate-100', 'text-slate-700', 'font-medium');
+      });
+      btn.classList.remove('bg-slate-100', 'text-slate-700', 'font-medium');
+      btn.classList.add('bg-sky-500', 'text-white', 'font-bold', 'shadow-sm');
+
+      filterDashboardCards(selectedLevel);
+    });
+  });
+
+  function filterDashboardCards(level) {
+    const cards = document.querySelectorAll('#dashboard-book-grid .book-card-item');
+    let visibleCount = 0;
+    cards.forEach(card => {
+      const cardLevel = card.getAttribute('data-level') || 'all';
+      if (level === 'all' || cardLevel === level) {
+        card.classList.remove('hidden');
+        visibleCount++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    const emptyState = document.getElementById('dashboard-empty-state');
+    if (cards.length === 0 || visibleCount === 0) {
+      emptyState?.classList.remove('hidden');
+    } else {
+      emptyState?.classList.add('hidden');
+    }
+  }
 
   document.getElementById('add-sticky-btn')?.addEventListener('click', () => {
     const activeContainer = readerManager.isSplitView ? leftReader : singleView;
@@ -457,6 +629,23 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('settings-modal')?.classList.add('hidden');
     } catch (err) {
       showToast(`Logout: ${err.message}`, 'error');
+    }
+  });
+
+  // Handle Profile Edit Form Submit
+  const profileEditForm = document.getElementById('profile-edit-form');
+  profileEditForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('profile-name-input').value.trim();
+    const level = document.getElementById('profile-level-select').value;
+
+    try {
+      await auth.updateProfile({ displayName: name, paliLevel: level });
+      showToast('💾 บันทึกข้อมูลโปรไฟล์เรียบร้อยแล้ว!', 'success');
+      const updatedUser = await auth.getCurrentUser();
+      updateUserUI(updatedUser);
+    } catch (err) {
+      showToast(`ไม่สามารถบันทึกโปรไฟล์: ${err.message}`, 'error');
     }
   });
 

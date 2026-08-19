@@ -40,12 +40,33 @@ body.theme-dark {
   --color-brand: #0284C7;
 }
 
+body.theme-sepia {
+  --color-bg-main: #FBF0D9;
+  --color-bg-card: #FFF8E7;
+  --color-bg-sidebar: #F5E5C0;
+  --color-text-main: #4A3B32;
+  --color-text-sub: #7D6652;
+  --color-border: #E6D2AA;
+  --color-brand: #78350F;
+}
+
 /* Global Base */
 body {
   font-family: var(--font-family-pali);
   background-color: var(--color-bg-main);
   color: var(--color-text-main);
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Resizer Handle for Panel Resizing */
+.resizer-handle {
+  user-select: none;
+  touch-action: none;
+  z-index: 25;
+  transition: background-color 0.15s ease;
+}
+.resizer-handle:hover, .resizer-handle.dragging {
+  background-color: #38BDF8 !important;
 }
 
 /* Glassmorphism Classes */

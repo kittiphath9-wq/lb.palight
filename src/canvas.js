@@ -67,23 +67,49 @@ export class CanvasAnnotationEngine {
   bindEvents() {
     window.addEventListener('resize', () => this.initCanvasSize());
 
-    // Mouse Events
+    // Pointer Events (รองรับทั้ง Mouse, Stylus, และ Touch Screen)
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (this.currentTool === 'none') return;
+      this.canvas.setPointerCapture(e.pointerId);
+      this.startDrawing(e);
+    });
+
+    this.canvas.addEventListener('pointermove', (e) => {
+      if (this.isDrawing) {
+        this.draw(e);
+      }
+    });
+
+    this.canvas.addEventListener('pointerup', (e) => {
+      if (this.isDrawing) {
+        try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        this.stopDrawing();
+      }
+    });
+
+    this.canvas.addEventListener('pointercancel', () => this.stopDrawing());
+
+    // Fallback Mouse Events
     this.canvas.addEventListener('mousedown', (e) => this.startDrawing(e));
     this.canvas.addEventListener('mousemove', (e) => this.draw(e));
     this.canvas.addEventListener('mouseup', () => this.stopDrawing());
     this.canvas.addEventListener('mouseleave', () => this.stopDrawing());
 
-    // Touch Events for Mobile
+    // Touch Events Fallback for Mobile
     this.canvas.addEventListener('touchstart', (e) => {
+      if (this.currentTool === 'none') return;
       e.preventDefault();
       const touch = e.touches[0];
       this.startDrawing(touch);
-    });
+    }, { passive: false });
+
     this.canvas.addEventListener('touchmove', (e) => {
+      if (!this.isDrawing || this.currentTool === 'none') return;
       e.preventDefault();
       const touch = e.touches[0];
       this.draw(touch);
-    });
+    }, { passive: false });
+
     this.canvas.addEventListener('touchend', () => this.stopDrawing());
   }
 

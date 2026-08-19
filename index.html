@@ -157,12 +157,12 @@
   <!-- ==========================================
        📐 MAIN APPLICATION WORKSPACE
        ========================================== -->
-  <div class="flex-1 flex overflow-hidden p-3 gap-3">
+  <div id="main-workspace-container" class="flex-1 flex overflow-hidden p-3 gap-2 relative">
 
     <!-- ------------------------------------------
          LEFT SIDEBAR (4 TABS + STICKY SETTINGS)
          ------------------------------------------ -->
-    <aside id="left-sidebar" class="w-72 bg-white rounded-2xl shadow-sm border border-sky-100 p-3 flex flex-col shrink-0">
+    <aside id="left-sidebar" class="w-72 bg-white rounded-2xl shadow-sm border border-sky-100 p-3 flex flex-col shrink-0 transition-all duration-200">
       <!-- 4 Tabs Header -->
       <div class="grid grid-cols-4 gap-1 bg-sky-50 p-1 rounded-xl border border-sky-100 mb-3 text-xs font-medium">
         <button id="tab-btn-shelf" class="py-1.5 px-1 bg-sky-500 text-white rounded-lg font-bold text-center shadow-sm">🏠 คลัง</button>
@@ -199,6 +199,12 @@
             <option value="grammar">บาลีไวยากรณ์</option>
             <option value="p12">ประโยค 1-2</option>
             <option value="p3">ประโยค ป.ธ.3</option>
+            <option value="p4">ประโยค ป.ธ.4</option>
+            <option value="p5">ประโยค ป.ธ.5</option>
+            <option value="p6">ประโยค ป.ธ.6</option>
+            <option value="p7">ประโยค ป.ธ.7</option>
+            <option value="p8">ประโยค ป.ธ.8</option>
+            <option value="p9">ประโยค ป.ธ.9</option>
           </select>
         </div>
 
@@ -236,18 +242,52 @@
 
       <!-- Sticky Bottom Settings Button -->
       <button id="open-settings-modal-btn" class="mt-2 w-full py-2.5 bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-800 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border border-slate-200 transition">
-        ⚙️ ตั้งค่า & โปรไฟล์ (Settings)
+        ⚙️ ตั้งค่า &amp; โปรไฟล์ (Settings)
       </button>
     </aside>
+
+    <!-- ↔️ Left Resizer Handle -->
+    <div id="resizer-left" class="resizer-handle w-2 hover:w-2 bg-transparent hover:bg-sky-400/50 rounded-full cursor-col-resize shrink-0 transition-colors my-2" title="ลากเพื่อปรับขนาด"></div>
 
 
     <!-- ------------------------------------------
          CENTER WORKSPACE (GOODNOTES DIGITAL NOTEBOOK SUITE)
          ------------------------------------------ -->
-    <main class="flex-1 bg-white rounded-2xl shadow-sm border border-sky-100 flex flex-col overflow-hidden relative">
+    <main id="center-workspace" class="flex-1 bg-white rounded-2xl shadow-sm border border-sky-100 flex flex-col overflow-hidden relative transition-all duration-200">
 
       <!-- ==========================================
            VIEW A: CENTER DOCUMENT DASHBOARD GRID
+           (แสดงไฟล์หนังสือทั้งหมด เป็นหน้าเริ่มต้น)
+           ========================================== -->
+      <div id="center-document-dashboard" class="flex-1 p-6 overflow-y-auto space-y-6">
+        <!-- Dashboard Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sky-100 pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-sky-900 flex items-center gap-2">
+              <span>📂</span> คลังไฟล์หนังสือบาลี &amp; เอกสารส่วนตัว
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">คลิกเลือกไฟล์หนังสือที่ต้องการเปิดอ่าน พิมพ์ หรือเขียนบันทึกด้วยเครื่องมือ GoodNotes</p>
+          </div>
+          
+          <button id="dashboard-quick-upload-btn" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-2">
+            <span>⬆️</span> นำเข้า PDF ส่วนตัว
+          </button>
+        </div>
+
+        <!-- Level Category Filter (ป.ธ.1 - ป.ธ.9 ครบถ้วน) -->
+        <div id="level-filter-container" class="flex items-center space-x-2 text-xs overflow-x-auto pb-2 scrollbar-none">
+          <button data-level="all" class="level-filter-btn px-3 py-1.5 bg-sky-500 text-white rounded-xl font-bold shadow-sm whitespace-nowrap">ทั้งหมด</button>
+          <button data-level="grammar" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">บาลีไวยากรณ์</button>
+          <button data-level="p12" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">ประโยค 1-2</button>
+          <button data-level="p3" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">ประโยค ป.ธ.3</button>
+          <button data-level="p4" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">ประโยค ป.ธ.4</button>
+          <button data-level="p5" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">ประโยค ป.ธ.5</button>
+          <button data-level="p6" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">ประโยค ป.ธ.6</button>
+          <button data-level="p7" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">ประโยค ป.ธ.7</button>
+          <button data-level="p8" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">ประโยค ป.ธ.8</button>
+          <button data-level="p9" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">ประโยค ป.ธ.9</button>
+          <button data-level="pdf" class="level-filter-btn px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-sky-50 rounded-xl font-medium whitespace-nowrap">📎 ไฟล์ PDF ส่วนตัว</button>
+        </div>
            (แสดงไฟล์หนังสือทั้งหมด เป็นหน้าเริ่มต้น)
            ========================================== -->
       <div id="center-document-dashboard" class="flex-1 p-6 overflow-y-auto space-y-6">
@@ -315,10 +355,13 @@
             </div>
           </div>
 
-          <!-- Reader View Controls -->
+          <!-- Reader View Controls & Fullscreen Button -->
           <div class="flex items-center space-x-2">
             <button id="mode-single-view-btn" class="px-2.5 py-1 bg-slate-800 hover:bg-sky-800 text-sky-200 rounded-md font-semibold">📖 หน้าเดียว</button>
             <button id="mode-split-view-btn" class="px-2.5 py-1 bg-sky-600 text-white rounded-md font-bold shadow">📖📖 สองหน้าต่าง (Split View)</button>
+            <button id="fullscreen-reader-btn" class="px-2.5 py-1 bg-sky-700 hover:bg-sky-600 text-white rounded-md font-bold shadow transition flex items-center gap-1">
+              <span>⛶</span> ขยายเต็มจอ
+            </button>
           </div>
         </div>
 
@@ -419,11 +462,14 @@
 
     </main>
 
+    <!-- ↔️ Right Resizer Handle -->
+    <div id="resizer-right" class="resizer-handle w-2 hover:w-2 bg-transparent hover:bg-sky-400/50 rounded-full cursor-col-resize shrink-0 transition-colors my-2" title="ลากเพื่อปรับขนาด"></div>
+
 
     <!-- ------------------------------------------
          RIGHT SIDEBAR (NOTE WORKSPACE & EXPORT)
          ------------------------------------------ -->
-    <aside id="right-sidebar" class="w-80 bg-white rounded-2xl shadow-sm border border-sky-100 p-3 flex flex-col shrink-0">
+    <aside id="right-sidebar" class="w-80 bg-white rounded-2xl shadow-sm border border-sky-100 p-3 flex flex-col shrink-0 transition-all duration-200">
       <div class="flex items-center justify-between border-b border-sky-100 pb-2 mb-3">
         <h3 class="font-bold text-sky-900 text-sm flex items-center gap-1.5">
           <span>📝</span> โน้ตสรุปความส่วนตัว
@@ -623,13 +669,39 @@
           </button>
         </div>
 
-        <!-- Theme Selection -->
-        <div class="space-y-2 text-xs">
-          <label class="font-bold text-slate-700">ธีมการแสดงผล (Theme):</label>
+        <!-- Profile Edit Form -->
+        <form id="profile-edit-form" class="space-y-3 text-xs border-t border-slate-100 pt-3">
+          <h4 class="font-bold text-slate-700 text-sm">✏️ แก้ไขข้อมูลโปรไฟล์</h4>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">ชื่อที่แสดง</label>
+            <input type="text" id="profile-name-input" placeholder="ชื่อของคุณ" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">ระดับชั้นบาลีที่กำลังศึกษา</label>
+            <select id="profile-level-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+              <option value="บาลีไวยากรณ์">บาลีไวยากรณ์ (ผู้เริ่มต้น)</option>
+              <option value="ป.ธ.1-2">ประโยค 1-2</option>
+              <option value="ป.ธ.3">ประโยค ป.ธ.3</option>
+              <option value="ป.ธ.4">ประโยค ป.ธ.4</option>
+              <option value="ป.ธ.5">ประโยค ป.ธ.5</option>
+              <option value="ป.ธ.6">ประโยค ป.ธ.6</option>
+              <option value="ป.ธ.7">ประโยค ป.ธ.7</option>
+              <option value="ป.ธ.8">ประโยค ป.ธ.8</option>
+              <option value="ป.ธ.9">ประโยค ป.ธ.9</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-xs transition shadow-sm">
+            💾 บันทึกการแก้ไขโปรไฟล์
+          </button>
+        </form>
+
+        <!-- Theme Selection (3 Themes: Sky Light, Dark Navy, Sepia) -->
+        <div class="space-y-2 text-xs border-t border-slate-100 pt-3">
+          <label class="font-bold text-slate-700 text-sm">🎨 ธีมสีถนอมสายตา (Theme):</label>
           <div class="grid grid-cols-3 gap-2">
-            <button class="p-2.5 border rounded-xl bg-sky-50 font-bold text-sky-900 border-sky-400 text-center hover:shadow-sm transition">Sky Light</button>
-            <button class="p-2.5 border rounded-xl bg-slate-100 font-bold text-slate-800 border-slate-300 text-center hover:shadow-sm transition">Soft Slate</button>
-            <button class="p-2.5 border rounded-xl bg-slate-900 font-bold text-white border-slate-800 text-center hover:shadow-sm transition">Dark Navy</button>
+            <button id="theme-btn-sky" data-theme="theme-sky" class="theme-select-btn p-2.5 border rounded-xl bg-sky-50 font-bold text-sky-900 border-sky-400 text-center hover:shadow-sm transition">🩵 Sky Light</button>
+            <button id="theme-btn-dark" data-theme="theme-dark" class="theme-select-btn p-2.5 border rounded-xl bg-slate-900 font-bold text-white border-slate-800 text-center hover:shadow-sm transition">🌙 Dark Navy</button>
+            <button id="theme-btn-sepia" data-theme="theme-sepia" class="theme-select-btn p-2.5 border rounded-xl bg-[#FBF0D9] font-bold text-[#4A3B32] border-[#E6D2AA] text-center hover:shadow-sm transition">📜 Sepia Paper</button>
           </div>
         </div>
 
